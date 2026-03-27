@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Adventure Of Arithmetic</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background: linear-gradient(180deg,#1a0533 0%,#2d1b69 40%,#11998e 100%);
+    font-family:'Nunito',sans-serif;
+    text-align:center;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow:hidden;
+  }
+
+  h2{
+    font-family:'Fredoka One',cursive;
+    color:#ffe066;
+    font-size:2rem;
+    letter-spacing:2px;
+    text-shadow: 0 2px 12px #ff6a0099, 0 0 30px #ffe06655;
+    margin:10px 0 4px;
+    filter: drop-shadow(0 2px 8px #ff6a00aa);
+  }
+
+  #ui{
+    display:flex;gap:18px;justify-content:center;align-items:center;
+    background:rgba(0,0,0,0.45);
+    border:2px solid #ffe06688;
+    border-radius:40px;
+    padding:6px 28px;
+    margin-bottom:6px;
+    font-size:16px;
+    color:#fff;
+    backdrop-filter:blur(6px);
+    box-shadow: 0 2px 24px #00000055;
+  }
+  .ui-item{display:flex;align-items:center;gap:5px}
+  .ui-icon{font-size:18px}
+  .ui-val{
+    font-family:'Fredoka One',cursive;
+    font-size:20px;
+    color:#ffe066;
+    min-width:28px;
+    text-align:left;
+    text-shadow:0 1px 6px #ff6a0099;
+  }
+
+  canvas{
+    display:block;
+    border-radius:16px;
+    border:3px solid #ffe06688;
+    box-shadow: 0 8px 48px #0009, 0 0 0 6px #2d1b6955;
+    image-rendering:pixelated;
+  }
+
+  /* ---- MENU ---- */
+  #menu{
+    position:fixed;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:100;
+  }
+  #menuCard{
+    background:linear-gradient(145deg,#1e0d4a,#2d1b69 60%,#11445a);
+    border:3px solid #ffe06688;
+    border-radius:24px;
+    padding:40px 56px;
+    box-shadow:0 8px 48px #00000099,0 0 80px #ffe06622;
+    position:relative;overflow:hidden;
+  }
+  #menuCard::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 20%, #ff6a0033 0%, transparent 60%),
+               radial-gradient(circle at 80% 80%, #ffe06622 0%, transparent 50%);
+    pointer-events:none;
+  }
+  #menuCard h3{
+    font-family:'Fredoka One',cursive;
+    font-size:2.8rem;color:#ffe066;
+    text-shadow:0 2px 16px #ff6a00cc;
+    margin-bottom:8px;letter-spacing:2px;
+  }
+  #menuCard p{color:#b8b0d8;font-size:1rem;margin-bottom:28px}
+  .menu-stars{font-size:2rem;margin-bottom:8px;letter-spacing:4px}
+
+  /* ---- BUTTONS ---- */
+  .btn{
+    display:inline-block;
+    padding:12px 32px;font-size:1.1rem;
+    font-family:'Fredoka One',cursive;letter-spacing:1px;
+    border:none;border-radius:50px;cursor:pointer;
+    transition:transform .12s,box-shadow .12s,filter .12s;
+    position:relative;
+  }
+  .btn:hover{transform:scale(1.07);filter:brightness(1.12)}
+  .btn:active{transform:scale(0.96)}
+  .btn-start{
+    background:linear-gradient(135deg,#ff6a00,#ee0979);
+    color:#fff;
+    box-shadow:0 4px 20px #ee097988,0 2px 0 #99000088;
+    margin:6px;
+  }
+  .btn-restart{
+    background:linear-gradient(135deg,#43e97b,#38f9d7);
+    color:#1a4a30;
+    box-shadow:0 4px 20px #43e97b88,0 2px 0 #00663388;
+    margin:6px;
+  }
+
+  /* ---- QUESTION BOX ---- */
+  #questionOverlay{
+    position:fixed;inset:0;
+    display:none;
+    align-items:center;justify-content:center;
+    z-index:200;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(4px);
+  }
+  #questionBox{
+    background:linear-gradient(145deg,#1e0d4a,#2d1b69);
+    border:3px solid #ffe06688;
+    border-radius:24px;
+    padding:36px 48px;
+    min-width:340px;
+    box-shadow:0 8px 48px #00000099,0 0 60px #ffe06622;
+    animation:popIn .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+  #questionLabel{
+    font-family:'Fredoka One',cursive;
+    font-size:1rem;color:#b8b0d8;letter-spacing:3px;
+    margin-bottom:10px;text-transform:uppercase;
+  }
+  #questionText{
+    font-family:'Fredoka One',cursive;
+    font-size:2.6rem;color:#ffe066;
+    text-shadow:0 2px 16px #ff6a00cc;
+    margin-bottom:24px;
+  }
+  #answers{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .ans-btn{
+    padding:13px 28px;
+    font-family:'Fredoka One',cursive;font-size:1.4rem;
+    background:linear-gradient(135deg,#232050,#3a2080);
+    color:#fff;border:2px solid #ffe06666;border-radius:14px;
+    cursor:pointer;transition:all .15s;
+    box-shadow:0 3px 14px #00000055;
+    min-width:90px;
+  }
+  .ans-btn:hover{
+    background:linear-gradient(135deg,#ff6a00,#ee0979);
+    border-color:#ff6a00;
+    transform:scale(1.1);
+    box-shadow:0 4px 20px #ff6a0099;
+  }
+
+  /* feedback flash */
+  #feedbackFlash{
+    position:fixed;inset:0;pointer-events:none;z-index:300;
+    opacity:0;transition:opacity .18s;
+    border-radius:12px;
+  }
+  #feedbackFlash.correct{background:radial-gradient(circle,#43e97b44,transparent 70%)}
+  #feedbackFlash.wrong{background:radial-gradient(circle,#ee097944,transparent 70%)}
+
+  /* ---- controls hint ---- */
+  .controls-hint{
+    color:#b8b0d8;font-size:.85rem;margin-top:16px;
+    display:flex;gap:12px;justify-content:center;align-items:center;
+  }
+  .key{
+    background:#2d1b6988;border:1.5px solid #ffe06666;
+    border-radius:6px;padding:2px 8px;font-size:.8rem;color:#ffe066;
+  }
+</style>
+</head>
+<body>
+
+<h2>⭐ Adventure Of Arithmetic ⭐</h2>
+<div id="ui">
+  <div class="ui-item"><span class="ui-icon">🏆</span><span class="ui-val" id="score">0</span></div>
+  <div class="ui-item"><span class="ui-icon">🪙</span><span class="ui-val" id="coins">0</span></div>
+  <div class="ui-item"><span class="ui-icon">🗺️</span><span class="ui-val" id="level">1-1</span></div>
+  <div class="ui-item"><span class="ui-icon">⏱️</span><span class="ui-val" id="time">120</span></div>
+  <div class="ui-item"><span class="ui-icon">📚</span><span class="ui-val" id="remaining">0</span></div>
+</div>
+
+<canvas id="game" width="900" height="450"></canvas>
+
+<div id="menu">
+  <div id="menuCard">
+    <div class="menu-stars">⭐🌟⭐</div>
+    <h3>Adventure Of Arithmetic</h3>
+    <p>Pecahkan soal matematika & selesaikan level!</p>
+    <br>
+    <button class="btn btn-start" onclick="startGame()">🚀 MULAI</button>
+    <button class="btn btn-restart" onclick="restartGame()">🔄 ULANG</button>
+    <div class="controls-hint">
+      <span><span class="key">← →</span> Gerak</span>
+      <span><span class="key">↑</span><span class="key">W</span><span class="key">Space</span> Lompat</span>
+      <span><span class="key">Pukul ❓</span> = Soal</span>
+    </div>
+  </div>
+</div>
+
+<div id="questionOverlay">
+  <div id="questionBox">
+    <div id="questionLabel">🧮 Selesaikan Soal!</div>
+    <div id="questionText">3 + 4 = ?</div>
+    <div id="answers"></div>
+  </div>
+</div>
+
+<div id="feedbackFlash"></div>
+
+<script>
+
+/* ===== CANVAS & CONTEXT ===== */
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+
+/* ===== UI REFS ===== */
+const scoreEl = document.getElementById("score")
+const coinEl = document.getElementById("coins")
+const levelEl = document.getElementById("level")
+const timeEl = document.getElementById("time")
+const remainEl = document.getElementById("remaining")
+const qOverlay = document.getElementById("questionOverlay")
+const qText = document.getElementById("questionText")
+const qAnswers = document.getElementById("answers")
+const menuEl = document.getElementById("menu")
+const feedbackEl = document.getElementById("feedbackFlash")
+
+/* ===== STATE ===== */
+let score = 0, coinsCollected = 0
+let levelIndex = 0
+let running = false
+let totalQuestions = 0, solvedQuestions = 0
+let currentAnswer = 0
+let WORLD_WIDTH = 4000
+let cameraX = 0
+
+/* ===== TIMER ===== */
+let levelTime = 120, timerInterval = null
+
+function startTimer(){
+  clearInterval(timerInterval)
+  levelTime = 120; timeEl.innerText = levelTime
+  timerInterval = setInterval(()=>{
+    if(!running) return
+    levelTime--; timeEl.innerText = levelTime
+    if(levelTime <= 0){ resetPlayer(); levelTime = 120 }
+  }, 1000)
+}
+
+/* ===== LEVELS ===== */
+const levels = [
+  {name:"1-1", length:14},
+  {name:"1-2", length:20},
+  {name:"1-3", length:26}
+]
+
+/* ===== PLAYER ===== */
+let player = {x:120, y:300, w:38, h:44, vx:0, vy:0, speed:4, jump:-12.5, grounded:false, facing:1, frame:0, frameTimer:0}
+
+/* ===== INPUT ===== */
+let keys = {}
+document.addEventListener("keydown", e=>{ keys[e.key]=true; keys[e.key.toLowerCase()]=true })
+document.addEventListener("keyup", e=>{ keys[e.key]=false; keys[e.key.toLowerCase()]=false })
+
+/* ===== WORLD OBJECTS ===== */
+let platforms=[], pits=[], blocks=[], monsters=[], coins=[], pipes=[], particles=[]
+let flag = {x:3000, y:300, w:22, h:90}
+
+/* ===== PARTICLES ===== */
+function spawnParticles(x, y, color, n=8){
+  for(let i=0; i<n; i++){
+    let angle = (Math.PI*2/n)*i + Math.random()*0.4
+    let spd = 2 + Math.random()*4
+    particles.push({x, y, vx:Math.cos(angle)*spd, vy:Math.sin(angle)*spd-2, life:1, color, size:4+Math.random()*5})
+  }
+}
+
+/* ===== SOUNDS ===== */
+function playBeep(freq=440, dur=0.12, type='square', vol=0.18){
+  try{
+    const ac = new (window.AudioContext||window.webkitAudioContext)()
+    const osc = ac.createOscillator()
+    const gain = ac.createGain()
+    osc.connect(gain); gain.connect(ac.destination)
+    osc.type = type; osc.frequency.value = freq
+    gain.gain.setValueAtTime(vol, ac.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+dur)
+    osc.start(); osc.stop(ac.currentTime+dur)
+  }catch(e){}
+}
+function sndJump(){ playBeep(320, 0.14, 'sine', 0.25) }
+function sndCoin(){ playBeep(880, 0.09, 'sine', 0.2); setTimeout(()=>playBeep(1100, 0.09, 'sine', 0.18), 80) }
+function sndStomp(){ playBeep(180, 0.18, 'sawtooth', 0.3) }
+function sndCorrect(){ [660,880,1100].forEach((f,i)=>setTimeout(()=>playBeep(f,0.12,'sine',0.2),i*80)) }
+function sndWrong(){ playBeep(180, 0.25, 'sawtooth', 0.3) }
+
+/* ===== QUESTION ===== */
+let pendingBlock = null  // block yang sedang menunggu jawaban
+
+function generateQuestion(){
+  let a, b, op, symbol
+  if(levelIndex===0){ op="add"; symbol="+" }
+  else if(levelIndex===1){ op=Math.random()>0.5?"add":"sub"; symbol=op==="add"?"+":"-" }
+  else {
+    let ops=["add","sub","mul","div"]
+    op=ops[Math.floor(Math.random()*ops.length)]
+    symbol={add:"+",sub:"-",mul:"×",div:"÷"}[op]
+  }
+  a=Math.floor(Math.random()*12)+1; b=Math.floor(Math.random()*12)+1
+  if(op==="add") currentAnswer=a+b
+  if(op==="sub"){ if(b>a){let t=a;a=b;b=t} currentAnswer=a-b }
+  if(op==="mul"){ a=Math.floor(Math.random()*10); b=Math.floor(Math.random()*10); currentAnswer=a*b }
+  if(op==="div"){ b=Math.floor(Math.random()*9)+1; currentAnswer=Math.floor(Math.random()*9)+1; a=currentAnswer*b }
+
+  qText.innerText = `${a} ${symbol} ${b} = ?`
+  qAnswers.innerHTML = ""
+  let opts = [currentAnswer]
+  while(opts.length<4){
+    let n = currentAnswer + Math.floor(Math.random()*10)-5
+    if(!opts.includes(n) && n>=0) opts.push(n)
+  }
+  opts.sort(()=>Math.random()-0.5)
+  opts.forEach(v=>{
+    let btn = document.createElement("button")
+    btn.className = "ans-btn"
+    btn.innerText = v
+    btn.onclick = ()=>checkAnswer(v)
+    qAnswers.appendChild(btn)
+  })
+  qOverlay.style.display = "flex"
+}
+
+function checkAnswer(v){
+  qOverlay.style.display = "none"
+  if(pendingBlock){ pendingBlock.used = true; pendingBlock = null }
+  solvedQuestions++
+  remainEl.innerText = totalQuestions - solvedQuestions
+  if(v===currentAnswer){
+    score += 10; coinsCollected += 2
+    sndCorrect(); flash("correct")
+    spawnParticles(player.x, player.y-20, "#ffe066", 12)
+  } else {
+    score -= 5; levelTime -= 10
+    if(levelTime<0) levelTime=0
+    timeEl.innerText = levelTime
+    sndWrong(); flash("wrong")
+    spawnParticles(player.x, player.y-20, "#ee0979", 8)
+  }
+  scoreEl.innerText = score
+  coinEl.innerText = coinsCollected
+}
+
+function flash(cls){
+  feedbackEl.className = cls
+  feedbackEl.style.opacity = "1"
+  setTimeout(()=>{ feedbackEl.style.opacity = "0"; feedbackEl.className = "" }, 350)
+}
+
+/* ===== LOAD LEVEL ===== */
+function loadLevel(i){
+  let data = levels[i]
+  levelEl.innerText = data.name
+  platforms=[]; pits=[]; blocks=[]; monsters=[]; coins=[]; pipes=[]; particles=[]
+
+  let x = 0
+  for(let s=0; s<data.length; s++){
+    let type = Math.floor(Math.random()*4)
+    if(type===0) platforms.push({x, y:380, w:300, h:70})
+    if(type===1){
+      platforms.push({x, y:380, w:120, h:70})
+      pits.push({x:x+120, y:380, w:80, h:70})
+      platforms.push({x:x+200, y:380, w:120, h:70})
+    }
+    if(type===2){
+      platforms.push({x, y:380, w:120, h:70})
+      platforms.push({x:x+120, y:320, w:120, h:20})
+      platforms.push({x:x+240, y:260, w:120, h:20})
+    }
+    if(type===3) platforms.push({x, y:380, w:300, h:70})
+
+    blocks.push({x:x+150, y:250, w:48, h:48, used:false, bounce:0, by:250})
+    pipes.push({x:x+60, y:330, h:50})
+    if(Math.random()>0.45)
+      monsters.push({x:x+210, y:350, w:38, h:32, dir:1, alive:true, deadTimer:0, frame:0, ft:0})
+    x += 320
+  }
+
+  WORLD_WIDTH = x + 400
+  flag.x = WORLD_WIDTH - 200
+  pits = pits.filter(p=>p.x < flag.x-200)
+  platforms.push({x:flag.x-120, y:380, w:260, h:70})
+
+  totalQuestions = blocks.length
+  solvedQuestions = 0
+  remainEl.innerText = totalQuestions
+}
+
+/* ===== UPDATE PLAYER ===== */
+function updatePlayer(){
+  if(keys["a"]||keys["ArrowLeft"]){ player.vx=-player.speed; player.facing=-1 }
+  else if(keys["d"]||keys["ArrowRight"]){ player.vx=player.speed; player.facing=1 }
+  else player.vx = 0
+
+  if((keys["w"]||keys["ArrowUp"]||keys[" "])&&player.grounded){
+    player.vy = player.jump
+    player.grounded = false
+    sndJump()
+    spawnParticles(player.x+player.w/2, player.y+player.h, "#ffffff88", 5)
+  }
+
+  player.vy += 0.62
+  player.x += player.vx
+  player.y += player.vy
+  player.grounded = false
+
+  // animate legs
+  if(player.vx !== 0){ player.frameTimer++; if(player.frameTimer>8){ player.frameTimer=0; player.frame=(player.frame+1)%4 } }
+  else player.frame = 0
+
+  platforms.forEach(p=>{
+    if(player.x<p.x+p.w && player.x+player.w>p.x &&
+       player.y+player.h < p.y+20 && player.y+player.h+player.vy >= p.y){
+      player.y = p.y-player.h; player.vy=0; player.grounded=true
+    }
+  })
+  pipes.forEach(pipe=>{
+    let topY = 380-pipe.h
+    if(player.x<pipe.x+50 && player.x+player.w>pipe.x &&
+       player.y+player.h<topY+20 && player.y+player.h+player.vy>=topY){
+      player.y=topY-player.h; player.vy=0; player.grounded=true
+    }
+  })
+}
+
+function updateCamera(){
+  let target = player.x - 450
+  cameraX += (target-cameraX)*0.1
+  cameraX = Math.max(0, Math.min(cameraX, WORLD_WIDTH-canvas.width))
+}
+
+function checkBlocks(){
+  blocks.forEach(b=>{
+    if(b.used) return
+    if(player.x+player.w>b.x && player.x<b.x+b.w &&
+       player.y<b.y+b.h && player.y>b.y && player.vy<0){
+      player.vy = 0
+      // Sementara tandai "pending" agar tidak terpukul dua kali sebelum soal dijawab
+      b.used = true
+      pendingBlock = b
+      b.bounce = 10
+      coins.push({x:b.x+20, y:b.y-10, vy:-6, collect:false, rot:0})
+      sndCoin()
+      spawnParticles(b.x+24, b.y, "#ffe066", 10)
+      generateQuestion()
+    }
+  })
+}
+
+function updateCoins(){
+  coins.forEach(c=>{
+    c.y += c.vy; c.vy += 0.4; c.rot += 0.15
+    if(!c.collect && Math.abs(player.x+player.w/2 - c.x)<32 && Math.abs(player.y - c.y)<32){
+      c.collect = true; coinsCollected++; coinEl.innerText = coinsCollected; sndCoin()
+    }
+  })
+  coins = coins.filter(c=>c.y<380 && !c.collect)
+}
+
+function updateMonsters(){
+  monsters.forEach(m=>{
+    if(!m.alive){ m.deadTimer--; return }
+
+    // Gravity
+    if(!m.vy) m.vy = 0
+    m.vy += 0.5
+    m.x += m.dir * 1.3
+    m.y += m.vy
+    m.ft++; if(m.ft>12){ m.ft=0; m.frame=(m.frame+1)%2 }
+
+    // Platform collision & edge detection
+    let onPlatform = false
+    let currentPlatform = null
+    platforms.forEach(p=>{
+      // Landing on top
+      if(m.x+m.w > p.x && m.x < p.x+p.w &&
+         m.y+m.h >= p.y && m.y+m.h <= p.y+18 && m.vy >= 0){
+        m.y = p.y - m.h
+        m.vy = 0
+        onPlatform = true
+        currentPlatform = p
+      }
+    })
+
+    // Balik arah jika mencapai tepi platform atau tembok
+    if(onPlatform && currentPlatform){
+      let atRightEdge = m.x + m.w >= currentPlatform.x + currentPlatform.w - 4
+      let atLeftEdge  = m.x <= currentPlatform.x + 4
+      if(atRightEdge && m.dir > 0) m.dir = -1
+      if(atLeftEdge  && m.dir < 0) m.dir =  1
+    }
+
+    // Jika jatuh terlalu jauh (ke jurang), hapus saja
+    if(m.y > 600){ m.alive = false; m.deadTimer = 0; return }
+
+    // Collision dengan player
+    if(player.x+player.w>m.x && player.x<m.x+m.w && player.y+player.h>m.y && player.y<m.y+m.h){
+      if(player.vy>0 && player.y < m.y+m.h*0.5){
+        m.alive=false; m.deadTimer=30; player.vy=-9; score+=5
+        sndStomp(); spawnParticles(m.x+m.w/2, m.y, "#c62828", 10)
+      } else resetPlayer()
+    }
+  })
+}
+
+function updateParticles(){
+  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.2; p.life-=0.035; p.size*=0.95 })
+  particles = particles.filter(p=>p.life>0)
+}
+
+function checkPits(){
+  pits.forEach(p=>{ if(player.x+player.w>p.x && player.x<p.x+p.w && player.y+player.h>385) resetPlayer() })
+  if(player.y > 500) resetPlayer()
+}
+
+function checkFlag(){
+  if(solvedQuestions < totalQuestions) return
+  if(player.x+player.w > flag.x && player.x < flag.x+flag.w){
+    levelIndex++
+    if(levelIndex >= levels.length){
+      running = false
+      clearInterval(timerInterval)
+      setTimeout(()=>{
+        alert("🎉 SELESAI! Score akhir: " + score)
+        menuEl.style.display="flex"
+      }, 200)
+      return
+    }
+    loadLevel(levelIndex); startTimer(); player.x=120; player.y=300
+  }
+}
+
+function resetPlayer(){ player.x=120; player.y=300; player.vx=0; player.vy=0 }
+
+function startGame(){ menuEl.style.display="none"; running=true; startTimer() }
+function restartGame(){
+  score=0; coinsCollected=0
+  scoreEl.innerText=0; coinEl.innerText=0
+  levelIndex=0; loadLevel(0); startTimer()
+  menuEl.style.display="none"; running=true
+}
+
+/* ============================================================
+   DRAWING
+   ============================================================ */
+
+/* --- SKY GRADIENT (reused) --- */
+const skyGrad = ctx.createLinearGradient(0,0,0,canvas.height)
+skyGrad.addColorStop(0,"#0a0520")
+skyGrad.addColorStop(0.45,"#1a1060")
+skyGrad.addColorStop(1,"#0d3d56")
+
+/* --- STARS --- */
+const stars = []
+for(let i=0;i<80;i++) stars.push({x:Math.random()*canvas.width, y:Math.random()*200, r:Math.random()*1.5+0.5, blink:Math.random()*Math.PI*2})
+
+let bgTime = 0
+
+function drawBackground(){
+  // Sky
+  ctx.fillStyle = skyGrad
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+
+  // Stars
+  bgTime += 0.02
+  stars.forEach(s=>{
+    let a = 0.4 + 0.6*Math.abs(Math.sin(s.blink + bgTime))
+    ctx.globalAlpha = a
+    ctx.fillStyle = "#ffffff"
+    ctx.beginPath()
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2)
+    ctx.fill()
+  })
+  ctx.globalAlpha = 1
+
+  // Moon
+  ctx.fillStyle = "#fffde7"
+  ctx.beginPath()
+  ctx.arc(820, 60, 34, 0, Math.PI*2)
+  ctx.fill()
+  ctx.fillStyle = "#fff9c4"
+  ctx.beginPath()
+  ctx.arc(820, 60, 30, 0, Math.PI*2)
+  ctx.fill()
+  // crater
+  ctx.fillStyle = "#f0e68c"
+  ctx.beginPath(); ctx.arc(832,52,7,0,Math.PI*2); ctx.fill()
+  ctx.beginPath(); ctx.arc(810,70,4,0,Math.PI*2); ctx.fill()
+
+  // Distant mountains layer 1
+  ctx.fillStyle = "#1a1050"
+  for(let i=0;i<8;i++){
+    let mx = (i*240 - cameraX*0.08) % (canvas.width+240)
+    drawMountain(mx, 280, 200, 110)
+  }
+
+  // Distant mountains layer 2
+  ctx.fillStyle = "#0d3d56"
+  for(let i=0;i<10;i++){
+    let mx = (i*190 + 80 - cameraX*0.14) % (canvas.width+200)
+    drawMountain(mx, 310, 160, 90)
+  }
+
+  // Distant trees (parallax slow)
+  ctx.fillStyle = "#0d4a1e"
+  for(let i=0;i<22;i++){
+    let tx = (i*160 + 20 - cameraX*0.22) % (canvas.width+180)
+    drawTree(tx, 370, 0.7)
+  }
+
+  // Near trees (parallax fast)
+  ctx.fillStyle = "#1a6b2a"
+  for(let i=0;i<30;i++){
+    let tx = (i*130 + 55 - cameraX*0.45) % (canvas.width+150)
+    drawTree(tx, 385, 0.55)
+  }
+
+  // Ground base fill
+  const gGrad = ctx.createLinearGradient(0,390,0,canvas.height)
+  gGrad.addColorStop(0,"#2e7d32")
+  gGrad.addColorStop(0.3,"#1b5e20")
+  gGrad.addColorStop(1,"#0a2e0f")
+  ctx.fillStyle = gGrad
+  ctx.fillRect(0,390,canvas.width,canvas.height)
+
+  // Grass edge
+  ctx.fillStyle = "#43a047"
+  for(let i=0;i<canvas.width;i+=18){
+    ctx.beginPath()
+    ctx.moveTo(i,390); ctx.lineTo(i+9,378); ctx.lineTo(i+18,390)
+    ctx.fill()
+  }
+}
+
+function drawMountain(x, baseY, w, h){
+  ctx.beginPath()
+  ctx.moveTo(x, baseY)
+  ctx.lineTo(x+w/2, baseY-h)
+  ctx.lineTo(x+w, baseY)
+  ctx.closePath(); ctx.fill()
+}
+
+function drawTree(x, baseY, scale=1){
+  let h = 55*scale, tw = 20*scale
+  ctx.fillStyle = "#5d4037"
+  ctx.fillRect(x+tw/2-3*scale, baseY-h*0.4, 6*scale, h*0.4)
+  // foliage layers
+  ctx.fillStyle = "#2e7d32"
+  ctx.beginPath()
+  ctx.moveTo(x, baseY-h*0.35)
+  ctx.lineTo(x+tw, baseY-h*0.35)
+  ctx.lineTo(x+tw/2, baseY-h)
+  ctx.closePath(); ctx.fill()
+  ctx.fillStyle = "#388e3c"
+  ctx.beginPath()
+  ctx.moveTo(x+2*scale, baseY-h*0.6)
+  ctx.lineTo(x+tw-2*scale, baseY-h*0.6)
+  ctx.lineTo(x+tw/2, baseY-h*1.22)
+  ctx.closePath(); ctx.fill()
+}
+
+/* ---- PLATFORMS ---- */
+function drawPlatforms(){
+  platforms.forEach(p=>{
+    // base brown
+    let pg = ctx.createLinearGradient(p.x-cameraX,p.y,p.x-cameraX,p.y+p.h)
+    pg.addColorStop(0,"#6d4c41")
+    pg.addColorStop(0.18,"#4e342e")
+    pg.addColorStop(1,"#2e1a16")
+    ctx.fillStyle = pg
+    ctx.fillRect(p.x-cameraX, p.y, p.w, p.h)
+
+    // top grass
+    ctx.fillStyle = "#4caf50"
+    ctx.fillRect(p.x-cameraX, p.y, p.w, 10)
+    ctx.fillStyle = "#66bb6a"
+    ctx.fillRect(p.x-cameraX+2, p.y, p.w-4, 4)
+
+    // soil texture dots
+    ctx.fillStyle = "#3e2723"
+    for(let i=0;i<Math.floor(p.w/30);i++){
+      for(let j=0;j<2;j++){
+        ctx.beginPath()
+        ctx.arc(p.x-cameraX+18+i*30+j*10, p.y+22+j*12, 3, 0, Math.PI*2)
+        ctx.fill()
+      }
+    }
+    // highlights at grass edge
+    ctx.fillStyle = "#a5d6a7"
+    for(let i=0;i<p.w;i+=8){
+      if(Math.random()>0.6) ctx.fillRect(p.x-cameraX+i, p.y-1, 3, 2)
+    }
+  })
+}
+
+/* ---- PITS ---- */
+function drawPits(){
+  pits.forEach(p=>{
+    ctx.fillStyle = "#000000"
+    ctx.fillRect(p.x-cameraX, p.y, p.w, p.h)
+    // danger lines
+    ctx.fillStyle = "#880000"
+    ctx.fillRect(p.x-cameraX, p.y, p.w, 4)
+    ctx.fillRect(p.x-cameraX, p.y, 4, p.h)
+    ctx.fillRect(p.x-cameraX+p.w-4, p.y, 4, p.h)
+  })
+}
+
+/* ---- BLOCKS ---- */
+function drawBlocks(){
+  blocks.forEach(b=>{
+    if(b.bounce>0){ b.y-=1; b.bounce--; if(b.bounce===0) b.y=b.by }
+    let bx = b.x-cameraX
+
+    if(b.used){
+      // broken block
+      ctx.fillStyle = "#7a7a7a"
+      ctx.fillRect(bx, b.y, b.w, b.h)
+      ctx.fillStyle = "#555"
+      ctx.fillRect(bx+2, b.y+2, b.w-4, b.h-4)
+      ctx.fillStyle = "#888"
+      // crack lines
+      ctx.strokeStyle="#444"; ctx.lineWidth=2
+      ctx.beginPath(); ctx.moveTo(bx+8,b.y+4); ctx.lineTo(bx+20,b.y+28); ctx.lineTo(bx+12,b.y+44); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(bx+30,b.y+2); ctx.lineTo(bx+38,b.y+22); ctx.stroke()
+    } else {
+      // gold brick block
+      let bg = ctx.createLinearGradient(bx, b.y, bx, b.y+b.h)
+      bg.addColorStop(0,"#ffe082")
+      bg.addColorStop(0.5,"#ffb300")
+      bg.addColorStop(1,"#e65100")
+      ctx.fillStyle = bg
+      ctx.fillRect(bx, b.y, b.w, b.h)
+
+      // shine
+      ctx.fillStyle = "#fff8"
+      ctx.fillRect(bx+4, b.y+4, b.w-8, 6)
+
+      // border
+      ctx.strokeStyle = "#bf6900"; ctx.lineWidth = 3
+      ctx.strokeRect(bx+1.5, b.y+1.5, b.w-3, b.h-3)
+
+      // inner lines
+      ctx.strokeStyle = "#bf6900"; ctx.lineWidth = 1.5
+      ctx.beginPath(); ctx.moveTo(bx,b.y+b.h/2); ctx.lineTo(bx+b.w,b.y+b.h/2); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(bx+b.w/2,b.y); ctx.lineTo(bx+b.w/2,b.y+b.h); ctx.stroke()
+
+      // question mark
+      ctx.fillStyle = "#fff"
+      ctx.font = "bold 22px 'Fredoka One',cursive"
+      ctx.textAlign = "center"
+      ctx.fillText("?", bx+b.w/2, b.y+b.h*0.72)
+      ctx.textAlign = "left"
+    }
+  })
+}
+
+/* ---- COINS ---- */
+function drawCoins(){
+  coins.forEach(c=>{
+    let cx = c.x-cameraX
+    // spinning effect
+    let scaleX = Math.abs(Math.cos(c.rot))
+    ctx.save()
+    ctx.translate(cx, c.y)
+    ctx.scale(scaleX, 1)
+
+    // coin body
+    let cg = ctx.createRadialGradient(-3,-3,1,0,0,11)
+    cg.addColorStop(0,"#fff176")
+    cg.addColorStop(0.4,"#ffd600")
+    cg.addColorStop(1,"#f57f17")
+    ctx.fillStyle = cg
+    ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.fill()
+    ctx.strokeStyle="#e65100"; ctx.lineWidth=1.5; ctx.stroke()
+    // star
+    ctx.fillStyle="#fff8"; ctx.font="10px Arial"; ctx.textAlign="center"
+    ctx.fillText("$",0,3)
+    ctx.textAlign="left"
+    ctx.restore()
+  })
+}
+
+/* ---- PIPES ---- */
+function drawPipes(){
+  pipes.forEach(p=>{
+    let px = p.x-cameraX
+    let topY = 380-p.h
+
+    // pipe body gradient
+    let pipeG = ctx.createLinearGradient(px,0,px+50,0)
+    pipeG.addColorStop(0,"#1a6b2a")
+    pipeG.addColorStop(0.3,"#43a047")
+    pipeG.addColorStop(0.6,"#2e7d32")
+    pipeG.addColorStop(1,"#1b5e20")
+    ctx.fillStyle = pipeG
+    ctx.fillRect(px, topY, 50, p.h)
+
+    // top cap
+    let capG = ctx.createLinearGradient(px-5,0,px+55,0)
+    capG.addColorStop(0,"#1a6b2a")
+    capG.addColorStop(0.3,"#66bb6a")
+    capG.addColorStop(0.6,"#2e7d32")
+    capG.addColorStop(1,"#1b5e20")
+    ctx.fillStyle = capG
+    ctx.fillRect(px-5, topY, 60, 12)
+
+    // shine strip
+    ctx.fillStyle = "rgba(255,255,255,0.18)"
+    ctx.fillRect(px+10, topY+12, 8, p.h-12)
+
+    // inner darkness
+    ctx.fillStyle = "#004d2088"
+    ctx.fillRect(px+18, topY+12, 14, p.h-12)
+  })
+}
+
+/* ---- MONSTERS ---- */
+function drawMonsters(){
+  monsters.forEach(m=>{
+    if(!m.alive && m.deadTimer<=0) return
+    let mx = m.x-cameraX
+    let bounce = m.alive ? Math.sin(bgTime*8)*2 : 0
+
+    ctx.save()
+    if(!m.alive){ ctx.globalAlpha=0.7; ctx.scale(1,-0.5); ctx.translate(0,-(m.y*2+m.h)) }
+
+    // body
+    let mg = ctx.createRadialGradient(mx+m.w/2, m.y+m.h/2+bounce, 2, mx+m.w/2, m.y+m.h/2+bounce, m.w/1.5)
+    mg.addColorStop(0,"#ef5350")
+    mg.addColorStop(1,"#b71c1c")
+    ctx.fillStyle = mg
+    ctx.beginPath()
+    ctx.ellipse(mx+m.w/2, m.y+m.h*0.6+bounce, m.w/2, m.h/2, 0, 0, Math.PI*2)
+    ctx.fill()
+
+    // head
+    ctx.fillStyle = "#ef5350"
+    ctx.beginPath()
+    ctx.arc(mx+m.w/2, m.y+m.h*0.25+bounce, m.w*0.38, 0, Math.PI*2)
+    ctx.fill()
+
+    // horns
+    ctx.fillStyle = "#ff7043"
+    ctx.beginPath(); ctx.moveTo(mx+8,m.y+5+bounce); ctx.lineTo(mx+14,m.y-8+bounce); ctx.lineTo(mx+20,m.y+5+bounce); ctx.fill()
+    ctx.beginPath(); ctx.moveTo(mx+m.w-8,m.y+5+bounce); ctx.lineTo(mx+m.w-14,m.y-8+bounce); ctx.lineTo(mx+m.w-20,m.y+5+bounce); ctx.fill()
+
+    // eyes (angry)
+    if(m.alive){
+      ctx.fillStyle = "#fff"
+      ctx.beginPath(); ctx.arc(mx+13, m.y+9+bounce, 5, 0, Math.PI*2); ctx.fill()
+      ctx.beginPath(); ctx.arc(mx+m.w-13, m.y+9+bounce, 5, 0, Math.PI*2); ctx.fill()
+      ctx.fillStyle = "#212121"
+      ctx.beginPath(); ctx.arc(mx+14, m.y+10+bounce, 3, 0, Math.PI*2); ctx.fill()
+      ctx.beginPath(); ctx.arc(mx+m.w-14, m.y+10+bounce, 3, 0, Math.PI*2); ctx.fill()
+      // angry brow
+      ctx.strokeStyle="#b71c1c"; ctx.lineWidth=2
+      ctx.beginPath(); ctx.moveTo(mx+9,m.y+5+bounce); ctx.lineTo(mx+18,m.y+7+bounce); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(mx+m.w-9,m.y+5+bounce); ctx.lineTo(mx+m.w-18,m.y+7+bounce); ctx.stroke()
+    }
+
+    // feet animation
+    if(m.alive){
+      let f1 = m.frame===0 ? 2 : -2
+      ctx.fillStyle="#c62828"
+      ctx.beginPath(); ctx.ellipse(mx+10, m.y+m.h+f1, 8, 6, 0, 0, Math.PI*2); ctx.fill()
+      ctx.beginPath(); ctx.ellipse(mx+m.w-10, m.y+m.h-f1, 8, 6, 0, 0, Math.PI*2); ctx.fill()
+    }
+
+    ctx.restore()
+  })
+}
+
+/* ---- FLAG ---- */
+function drawFlag(){
+  let fx = flag.x-cameraX
+  let fy = flag.y
+
+  // pole
+  ctx.fillStyle="#bdbdbd"
+  ctx.fillRect(fx, fy-10, 8, 90)
+  ctx.fillStyle="#eeeeee"
+  ctx.fillRect(fx+1, fy-10, 3, 90)
+
+  if(solvedQuestions < totalQuestions){
+    // locked flag – grey
+    ctx.fillStyle="#757575"
+    ctx.beginPath()
+    ctx.moveTo(fx+8, fy-10)
+    ctx.lineTo(fx+40, fy+5)
+    ctx.lineTo(fx+8, fy+20)
+    ctx.closePath(); ctx.fill()
+
+    ctx.fillStyle="#212121"
+    ctx.font="bold 12px 'Nunito',sans-serif"
+    ctx.fillText("Selesaikan", fx-22, fy-28)
+    ctx.fillText("semua soal!", fx-22, fy-14)
+  } else {
+    // animated waving flag
+    let wave = Math.sin(bgTime*4)*6
+    ctx.fillStyle="#f44336"
+    ctx.beginPath()
+    ctx.moveTo(fx+8, fy-10)
+    ctx.quadraticCurveTo(fx+25+wave, fy, fx+8, fy+20)
+    ctx.lineTo(fx+8, fy-10)
+    ctx.fill()
+    ctx.fillStyle="#ffeb3b"
+    ctx.beginPath()
+    ctx.moveTo(fx+8, fy-10)
+    ctx.quadraticCurveTo(fx+25+wave, fy, fx+8, fy+20)
+    ctx.fillStyle="#ffeb3b"
+    // star on flag
+    ctx.font="18px Arial"
+    ctx.fillText("⭐", fx+10, fy+10)
+
+    ctx.fillStyle = "#43e97b"
+    ctx.font = "bold 12px 'Nunito',sans-serif"
+    ctx.fillText("🎉 Lanjut!", fx-18, fy-28)
+  }
+}
+
+/* ---- PLAYER ---- */
+function drawPlayer(){
+  let px = player.x - cameraX
+  let py = player.y
+  let dir = player.facing
+
+  // shadow
+  ctx.fillStyle="rgba(0,0,0,0.25)"
+  ctx.beginPath()
+  ctx.ellipse(px+player.w/2, py+player.h+2, player.w*0.5, 5, 0, 0, Math.PI*2)
+  ctx.fill()
+
+  ctx.save()
+  if(dir < 0){ ctx.scale(-1,1); px = -(px+player.w) }
+
+  // legs animation
+  let legOff = [0,8,0,-8][player.frame]
+  ctx.fillStyle="#1565c0"
+  ctx.fillRect(px+6, py+player.h-14, 12, 14+legOff)
+  ctx.fillRect(px+player.w-18, py+player.h-14, 12, 14-legOff)
+  // shoes
+  ctx.fillStyle="#0d47a1"
+  ctx.fillRect(px+4, py+player.h, 14, 6)
+  ctx.fillRect(px+player.w-18, py+player.h, 14, 6)
+
+  // body
+  let bodyG = ctx.createLinearGradient(px, py, px, py+player.h)
+  bodyG.addColorStop(0,"#ff7043")
+  bodyG.addColorStop(1,"#e64a19")
+  ctx.fillStyle = bodyG
+  ctx.fillRect(px+4, py+player.h-28, player.w-8, 28)
+
+  // overalls
+  ctx.fillStyle="#1976d2"
+  ctx.fillRect(px+6, py+player.h-26, player.w-12, 8)
+  ctx.fillStyle="#1565c0"
+  ctx.fillRect(px+9, py+player.h-24, player.w-18, 4)
+
+  // buttons
+  ctx.fillStyle="#90caf9"
+  ctx.beginPath(); ctx.arc(px+14, py+player.h-22, 2, 0, Math.PI*2); ctx.fill()
+  ctx.beginPath(); ctx.arc(px+player.w-14, py+player.h-22, 2, 0, Math.PI*2); ctx.fill()
+
+  // arms
+  ctx.fillStyle="#ff7043"
+  let armSwing = player.frame%2===0?-4:4
+  ctx.fillRect(px, py+player.h-26, 7, 14+armSwing)
+  ctx.fillRect(px+player.w-7, py+player.h-26, 7, 14-armSwing)
+
+  // neck
+  ctx.fillStyle="#ffccbc"
+  ctx.fillRect(px+player.w/2-5, py+player.h-32, 10, 8)
+
+  // head
+  let headG = ctx.createRadialGradient(px+player.w/2-3,py-4,2,px+player.w/2,py,14)
+  headG.addColorStop(0,"#ffe0b2")
+  headG.addColorStop(1,"#ffb74d")
+  ctx.fillStyle = headG
+  ctx.beginPath()
+  ctx.ellipse(px+player.w/2, py+2, 15, 16, 0, 0, Math.PI*2)
+  ctx.fill()
+
+  // hair / hat brim
+  ctx.fillStyle="#e64a19"
+  ctx.fillRect(px+player.w/2-15, py-12, 30, 14)
+  ctx.fillRect(px+player.w/2-18, py-4, 36, 6)
+
+  // eyes
+  ctx.fillStyle="#fff"
+  ctx.beginPath(); ctx.arc(px+player.w/2-5, py+4, 4, 0, Math.PI*2); ctx.fill()
+  ctx.beginPath(); ctx.arc(px+player.w/2+6, py+4, 4, 0, Math.PI*2); ctx.fill()
+  ctx.fillStyle="#212121"
+  ctx.beginPath(); ctx.arc(px+player.w/2-4, py+4, 2, 0, Math.PI*2); ctx.fill()
+  ctx.beginPath(); ctx.arc(px+player.w/2+7, py+4, 2, 0, Math.PI*2); ctx.fill()
+  // pupils shine
+  ctx.fillStyle="#fff"
+  ctx.beginPath(); ctx.arc(px+player.w/2-3, py+3, 0.8, 0, Math.PI*2); ctx.fill()
+  ctx.beginPath(); ctx.arc(px+player.w/2+8, py+3, 0.8, 0, Math.PI*2); ctx.fill()
+
+  // nose
+  ctx.fillStyle="#ef9a9a"
+  ctx.beginPath(); ctx.arc(px+player.w/2+1, py+8, 2.5, 0, Math.PI*2); ctx.fill()
+
+  // mustache
+  ctx.fillStyle="#5d4037"
+  ctx.beginPath()
+  ctx.arc(px+player.w/2-4, py+12, 4, Math.PI, 0); ctx.fill()
+  ctx.beginPath()
+  ctx.arc(px+player.w/2+5, py+12, 4, Math.PI, 0); ctx.fill()
+
+  ctx.restore()
+}
+
+/* ---- PARTICLES ---- */
+function drawParticles(){
+  particles.forEach(p=>{
+    ctx.globalAlpha = p.life
+    ctx.fillStyle = p.color
+    ctx.beginPath()
+    ctx.arc(p.x-cameraX, p.y, p.size, 0, Math.PI*2)
+    ctx.fill()
+  })
+  ctx.globalAlpha = 1
+}
+
+/* ---- HUD overlays ---- */
+function drawHUD(){
+  // Time warning
+  if(levelTime <= 30){
+    ctx.fillStyle = `rgba(238,9,121,${0.04 + 0.03*Math.sin(bgTime*8)})`
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+  }
+
+  // Question progress bar
+  if(totalQuestions > 0){
+    let bw = 200, bh = 10, bx = canvas.width/2-bw/2, by = canvas.height-18
+    ctx.fillStyle="#00000044"; ctx.fillRect(bx-2,by-2,bw+4,bh+4)
+    let pct = solvedQuestions/totalQuestions
+    let pGrad = ctx.createLinearGradient(bx,by,bx+bw,by)
+    pGrad.addColorStop(0,"#43e97b")
+    pGrad.addColorStop(1,"#38f9d7")
+    ctx.fillStyle="#ffffff22"; ctx.fillRect(bx,by,bw,bh)
+    ctx.fillStyle=pGrad; ctx.fillRect(bx,by,bw*pct,bh)
+    ctx.strokeStyle="#ffe06688"; ctx.lineWidth=1; ctx.strokeRect(bx,by,bw,bh)
+  }
+}
+
+/* ===== MAIN LOOP ===== */
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  drawBackground()
+  drawPlatforms()
+  drawPits()
+  drawPipes()
+  drawBlocks()
+  drawCoins()
+  drawMonsters()
+  drawFlag()
+  drawPlayer()
+  drawParticles()
+  drawHUD()
+}
+
+function loop(){
+  bgTime += 0.016
+  if(running){
+    updatePlayer()
+    updateCamera()
+    updateMonsters()
+    updateCoins()
+    updateParticles()
+    checkBlocks()
+    checkPits()
+    checkFlag()
+  }
+  draw()
+  requestAnimationFrame(loop)
+}
+
+loadLevel(0)
+loop()
+</script>
+</body>
+</html>
